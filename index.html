@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shortcuts</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f11;
+    --surface: #1a1a1f;
+    --surface2: #222228;
+    --border: #2e2e38;
+    --border2: #3d3d4d;
+    --text: #f0f0f4;
+    --muted: #888899;
+    --accent: #7c6fff;
+    --accent-glow: rgba(124,111,255,0.18);
+    --accent-light: #a99fff;
+    --green: #3ddc84;
+    --green-bg: rgba(61,220,132,0.1);
+    --red: #ff6b6b;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  /* Header */
+  .header {
+    padding: 36px 24px 0;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .wordmark {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .wordmark-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  /* Main listen section */
+  .listen-section {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .listen-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 24px 24px;
+    margin-bottom: 12px;
+  }
+  .listen-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .orb-btn {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border2);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .orb-btn:hover { border-color: var(--accent); background: var(--accent-glow); }
+  .orb-btn.listening {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+    box-shadow: 0 0 0 6px rgba(124,111,255,0.12);
+    animation: pulsering 1.4s ease-out infinite;
+  }
+  .orb-btn.awake {
+    border-color: var(--green);
+    background: var(--green-bg);
+    box-shadow: 0 0 0 6px rgba(61,220,132,0.1);
+  }
+  @keyframes pulsering {
+    0%   { box-shadow: 0 0 0 0 rgba(124,111,255,0.3); }
+    70%  { box-shadow: 0 0 0 14px rgba(124,111,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(124,111,255,0); }
+  }
+  .orb-btn svg { width: 22px; height: 22px; transition: stroke 0.2s; }
+  .orb-btn svg path, .orb-btn svg rect { stroke: var(--muted); transition: stroke 0.2s; }
+  .orb-btn.listening svg path, .orb-btn.listening svg rect { stroke: var(--accent-light); }
+  .orb-btn.awake svg path, .orb-btn.awake svg rect { stroke: var(--green); }
+
+  .listen-info { flex: 1; }
+  .listen-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .listen-status {
+    font-size: 15px;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+  .listen-status .wake { color: var(--accent-light); }
+  .listen-status .go { color: var(--green); }
+
+  .type-row {
+    display: flex;
+    gap: 8px;
+  }
+  .type-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .type-input::placeholder { color: var(--muted); }
+  .type-input:focus { border-color: var(--accent); }
+  .go-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 11px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .go-btn:hover { opacity: 0.88; }
+  .go-btn:active { transform: scale(0.97); }
+
+  /* Result strip */
+  .result-strip {
+    background: var(--green-bg);
+    border: 1px solid rgba(61,220,132,0.25);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-top: 10px;
+    display: none;
+    font-size: 14px;
+    color: var(--green);
+  }
+  .result-strip.show { display: block; }
+  .result-strip .r-title { font-weight: 600; margin-bottom: 4px; }
+  .result-strip .r-item { color: #b5f5d0; font-size: 13px; padding: 2px 0; }
+
+  /* Divider */
+  .divider {
+    max-width: 680px;
+    margin: 32px auto 28px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .divider-line { flex: 1; height: 1px; background: var(--border); }
+  .divider-label { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+  /* Custom shortcut builder */
+  .builder-section {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .builder-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .builder-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 520px) { .builder-fields { grid-template-columns: 1fr; } }
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+  .field-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .field-input {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 10px 13px;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  .field-input::placeholder { color: var(--muted); font-style: italic; }
+  .field-input:focus { border-color: var(--accent); }
+
+  /* Actions list */
+  .actions-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .actions-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+  .action-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+  }
+  .action-type-badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    background: rgba(124,111,255,0.12);
+    border-radius: 5px;
+    padding: 2px 7px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .action-value {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .action-remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-size: 16px;
+    line-height: 1;
+    transition: color 0.15s, background 0.15s;
+    flex-shrink: 0;
+  }
+  .action-remove:hover { color: var(--red); background: rgba(255,107,107,0.1); }
+
+  /* Add action row */
+  .add-action-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .action-type-select {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 9px 10px;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+    flex: 0 0 140px;
+    transition: border-color 0.15s;
+  }
+  .action-type-select:focus { border-color: var(--accent); }
+  .action-val-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .action-val-input::placeholder { color: var(--muted); font-style: italic; }
+  .action-val-input:focus { border-color: var(--accent); }
+  .plus-btn {
+    background: var(--surface2);
+    border: 1.5px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 9px 14px;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--accent-light);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+  }
+  .plus-btn:hover { background: var(--accent-glow); border-color: var(--accent); }
+
+  .save-shortcut-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .save-shortcut-btn:hover { opacity: 0.88; }
+  .save-shortcut-btn:active { transform: scale(0.98); }
+
+  /* Saved shortcuts */
+  .saved-section {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .saved-header {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .saved-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .saved-card-body { flex: 1; min-width: 0; }
+  .saved-name { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .saved-trigger {
+    font-size: 12px;
+    color: var(--accent-light);
+    font-family: 'SF Mono', 'Fira Mono', monospace;
+    background: rgba(124,111,255,0.1);
+    border-radius: 5px;
+    padding: 2px 7px;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+  .saved-actions-list { display: flex; flex-wrap: wrap; gap: 5px; }
+  .saved-action-tag {
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 9px;
+    color: var(--muted);
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .saved-delete {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 18px;
+    padding: 2px;
+    border-radius: 5px;
+    transition: color 0.15s, background 0.15s;
+    flex-shrink: 0;
+  }
+  .saved-delete:hover { color: var(--red); background: rgba(255,107,107,0.1); }
+  .empty-saved {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 10px 20px;
+    font-size: 14px;
+    color: var(--green);
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 999;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="wordmark"><span class="wordmark-dot"></span> Shortcuts</div>
+</div>
+
+<!-- Listen / type section -->
+<section class="listen-section">
+  <div class="listen-card">
+    <div class="listen-top">
+      <button class="orb-btn" id="orbBtn" onclick="toggleListening()" aria-label="Toggle voice listening">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="11" y="19" width="2" height="4" rx="1" stroke-width="1.8"/>
+        </svg>
+      </button>
+      <div class="listen-info">
+        <div class="listen-label">Voice</div>
+        <div class="listen-status" id="listenStatus">Say <span class="wake">"hey shortcuts"</span> then your command</div>
+      </div>
+    </div>
+    <div class="type-row">
+      <input class="type-input" id="typeInput" placeholder="Or type a command — e.g. open youtube" onkeydown="if(event.key==='Enter')runTyped()" />
+      <button class="go-btn" onclick="runTyped()">Go</button>
+    </div>
+    <div class="result-strip" id="resultStrip">
+      <div class="r-title" id="resultTitle"></div>
+      <div id="resultItems"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider">
+  <div class="divider-line"></div>
+  <div class="divider-label">Make your own</div>
+  <div class="divider-line"></div>
+</div>
+
+<!-- Builder -->
+<section class="builder-section">
+  <div class="builder-card">
+    <div class="builder-fields">
+      <div class="field-group">
+        <div class="field-label">Name</div>
+        <input class="field-input" id="scName" placeholder="e.g. Work Mode" />
+      </div>
+      <div class="field-group">
+        <div class="field-label">Activation phrase</div>
+        <input class="field-input" id="scTrigger" placeholder='e.g. "four three three"' />
+      </div>
+    </div>
+
+    <div class="actions-label">Actions — what it opens</div>
+    <div class="actions-list" id="actionsList"></div>
+
+    <div class="add-action-row">
+      <select class="action-type-select" id="newActionType" onchange="updatePlaceholder()">
+        <option value="url">Open URL</option>
+        <option value="search">Search web</option>
+        <option value="say">Announce</option>
+      </select>
+      <input class="action-val-input" id="newActionVal" placeholder="https://youtube.com" onkeydown="if(event.key==='Enter')addAction()" />
+      <button class="plus-btn" onclick="addAction()" title="Add action">+</button>
+    </div>
+
+    <button class="save-shortcut-btn" onclick="saveShortcut()">Save shortcut</button>
+  </div>
+</section>
+
+<!-- Saved shortcuts -->
+<section class="saved-section">
+  <div class="saved-header">Saved shortcuts</div>
+  <div id="savedList"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── State ──────────────────────────────────────────────
+  let shortcuts = JSON.parse(localStorage.getItem('shortcuts') || '[]');
+  let pendingActions = [];
+  let recognition = null;
+  let voiceState = 'idle'; // idle | listening | awake
+  let awakeTimer = null;
+
+  const BUILTINS = [
+    { trigger: 'open youtube', actions: [{ type: 'url', value: 'https://youtube.com' }] },
+    { trigger: 'take me to youtube', actions: [{ type: 'url', value: 'https://youtube.com' }] },
+    { trigger: 'open google', actions: [{ type: 'url', value: 'https://google.com' }] },
+    { trigger: 'open settings', actions: [{ type: 'url', value: 'chrome://settings' }] },
+  ];
+
+  // ── Audio ──────────────────────────────────────────────
+  function beep(freq, dur, vol) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.15, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      o.start(); o.stop(ctx.currentTime + dur);
+    } catch(e) {}
+  }
+  function chimeReady() { beep(660, 0.09); setTimeout(() => beep(880, 0.13), 100); }
+  function chimeDone()  { beep(880, 0.09); setTimeout(() => beep(1100, 0.13), 100); }
+
+  // ── Voice ──────────────────────────────────────────────
+  function toggleListening() {
+    if (voiceState !== 'idle') { stopVoice(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { setStatus('Your browser doesn\'t support voice. Use the text box.', ''); return; }
+    recognition = new SR();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+    recognition.onresult = onVoiceResult;
+    recognition.onerror = () => stopVoice();
+    recognition.onend = () => { if (voiceState !== 'idle') try { recognition.start(); } catch(e){} };
+    try {
+      recognition.start();
+      voiceState = 'listening';
+      document.getElementById('orbBtn').className = 'orb-btn listening';
+      setStatus('Listening... say <span class="wake">hey shortcuts</span>', '');
+    } catch(e) {
+      setStatus('Mic access denied — use the text box below.', '');
+    }
+  }
+
+  function stopVoice() {
+    if (recognition) try { recognition.stop(); } catch(e) {}
+    voiceState = 'idle';
+    clearTimeout(awakeTimer);
+    document.getElementById('orbBtn').className = 'orb-btn';
+    setStatus('Say <span class="wake">"hey shortcuts"</span> then your command', '');
+  }
+
+  function onVoiceResult(e) {
+    let text = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      text += e.results[i][0].transcript;
+    }
+    text = text.toLowerCase().trim();
+    if (!text) return;
+
+    if (voiceState === 'listening') {
+      if (text.includes('hey shortcuts') || text.includes('hey shortcut')) {
+        voiceState = 'awake';
+        document.getElementById('orbBtn').className = 'orb-btn awake';
+        chimeReady();
+        setStatus('<span class="go">Ready — say your command</span>', '');
+        clearTimeout(awakeTimer);
+        awakeTimer = setTimeout(() => { if (voiceState === 'awake') stopVoice(); }, 6000);
+      }
+    } else if (voiceState === 'awake') {
+      let cmd = text;
+      if (cmd.includes('hey shortcuts')) cmd = cmd.split('hey shortcuts').slice(1).join('').trim();
+      if (cmd) {
+        document.getElementById('typeInput').value = cmd;
+        if (e.results[e.results.length - 1].isFinal) {
+          clearTimeout(awakeTimer);
+          voiceState = 'idle';
+          document.getElementById('orbBtn').className = 'orb-btn';
+          runCommand(cmd);
+        }
+      }
+    }
+  }
+
+  function setStatus(html) {
+    document.getElementById('listenStatus').innerHTML = html;
+  }
+
+  // ── Command runner ─────────────────────────────────────
+  function runTyped() {
+    const val = document.getElementById('typeInput').value.trim();
+    if (!val) return;
+    runCommand(val);
+  }
+
+  function runCommand(cmd) {
+    cmd = cmd.toLowerCase().trim();
+    const matched = findShortcut(cmd);
+    if (matched) {
+      executeShortcut(matched.name || matched.trigger, matched.actions);
+      return;
+    }
+    // Fallback: smart guess
+    if (cmd.includes('youtube')) {
+      executeShortcut('YouTube', [{ type: 'url', value: 'https://youtube.com' }]);
+    } else if (cmd.match(/^(open|go to|take me to) (.+)/)) {
+      const site = cmd.replace(/^(open|go to|take me to)\s+/, '');
+      const url = site.startsWith('http') ? site : 'https://' + site.replace(/\s+/g, '') + '.com';
+      executeShortcut('Opening ' + site, [{ type: 'url', value: url }]);
+    } else if (cmd.match(/search (for )?(.+)/)) {
+      const q = cmd.replace(/^search (for )?/, '');
+      executeShortcut('Search: ' + q, [{ type: 'search', value: q }]);
+    } else {
+      showResult('No shortcut matched', ['Try: "open youtube", or "search cats"'], false);
+    }
+  }
+
+  function findShortcut(cmd) {
+    const all = [...shortcuts.map(s => ({ ...s, trigger: s.trigger.toLowerCase() })),
+                 ...BUILTINS.map(b => ({ ...b, name: b.trigger }))];
+    // Exact match
+    let found = all.find(s => cmd === s.trigger);
+    if (found) return found;
+    // Contains match
+    found = all.find(s => cmd.includes(s.trigger) || s.trigger.includes(cmd));
+    if (found) return found;
+    // Word overlap
+    let best = null, bestScore = 0;
+    for (const s of all) {
+      const sw = s.trigger.split(' ').filter(w => w.length > 2);
+      const cw = cmd.split(' ');
+      const hits = sw.filter(w => cw.some(c => c.includes(w) || w.includes(c))).length;
+      const score = sw.length ? hits / sw.length : 0;
+      if (score > bestScore && score > 0.5) { bestScore = score; best = s; }
+    }
+    return best;
+  }
+
+  function executeShortcut(name, actions) {
+    chimeDone();
+    const items = [];
+    actions.forEach((action, i) => {
+      const label = actionLabel(action);
+      items.push(label);
+      setTimeout(() => {
+        if (action.type === 'url') window.open(action.value, '_blank');
+        else if (action.type === 'search') window.open('https://www.google.com/search?q=' + encodeURIComponent(action.value), '_blank');
+        else if (action.type === 'say') {
+          if ('speechSynthesis' in window) {
+            const u = new SpeechSynthesisUtterance(action.value);
+            speechSynthesis.speak(u);
+          }
+        }
+      }, i * 350);
+    });
+    showResult(name, items, true);
+  }
+
+  function actionLabel(action) {
+    if (action.type === 'url') return 'Open ' + action.value.replace(/^https?:\/\//, '').split('/')[0];
+    if (action.type === 'search') return 'Search: ' + action.value;
+    if (action.type === 'say') return 'Say: "' + action.value + '"';
+    return action.value;
+  }
+
+  function showResult(title, items, success) {
+    const strip = document.getElementById('resultStrip');
+    document.getElementById('resultTitle').textContent = title;
+    document.getElementById('resultItems').innerHTML = items.map(i => `<div class="r-item">↗ ${i}</div>`).join('');
+    strip.className = 'result-strip show';
+    strip.style.borderColor = success ? 'rgba(61,220,132,0.25)' : 'rgba(255,107,107,0.2)';
+    strip.style.background = success ? 'rgba(61,220,132,0.07)' : 'rgba(255,107,107,0.07)';
+    document.getElementById('resultTitle').style.color = success ? 'var(--green)' : 'var(--red)';
+    setTimeout(() => strip.classList.remove('show'), 5000);
+  }
+
+  // ── Builder ────────────────────────────────────────────
+  function updatePlaceholder() {
+    const type = document.getElementById('newActionType').value;
+    const input = document.getElementById('newActionVal');
+    const ph = { url: 'https://youtube.com', search: 'what to search...', say: 'text to speak aloud' };
+    input.placeholder = ph[type] || '';
+  }
+
+  function addAction() {
+    const type = document.getElementById('newActionType').value;
+    const val = document.getElementById('newActionVal').value.trim();
+    if (type !== 'say' && !val) { document.getElementById('newActionVal').focus(); return; }
+    pendingActions.push({ type, value: val });
+    document.getElementById('newActionVal').value = '';
+    renderActionsList();
+  }
+
+  function removeAction(i) {
+    pendingActions.splice(i, 1);
+    renderActionsList();
+  }
+
+  function renderActionsList() {
+    const el = document.getElementById('actionsList');
+    if (!pendingActions.length) { el.innerHTML = ''; return; }
+    el.innerHTML = pendingActions.map((a, i) => `
+      <div class="action-row">
+        <span class="action-type-badge">${a.type}</span>
+        <span class="action-value">${a.value || '(speak)'}</span>
+        <button class="action-remove" onclick="removeAction(${i})" title="Remove">×</button>
+      </div>
+    `).join('');
+  }
+
+  function saveShortcut() {
+    const name = document.getElementById('scName').value.trim();
+    const trigger = document.getElementById('scTrigger').value.trim().toLowerCase();
+    if (!name || !trigger) { toast('Add a name and activation phrase'); return; }
+    if (!pendingActions.length) { toast('Add at least one action with the + button'); return; }
+    shortcuts.unshift({ id: Date.now(), name, trigger, actions: [...pendingActions] });
+    localStorage.setItem('shortcuts', JSON.stringify(shortcuts));
+    pendingActions = [];
+    document.getElementById('scName').value = '';
+    document.getElementById('scTrigger').value = '';
+    renderActionsList();
+    renderSaved();
+    toast('Shortcut saved!');
+  }
+
+  // ── Saved list ─────────────────────────────────────────
+  function deleteShortcut(id) {
+    shortcuts = shortcuts.filter(s => s.id !== id);
+    localStorage.setItem('shortcuts', JSON.stringify(shortcuts));
+    renderSaved();
+  }
+
+  function renderSaved() {
+    const el = document.getElementById('savedList');
+    if (!shortcuts.length) {
+      el.innerHTML = '<div class="empty-saved">No custom shortcuts yet — build one above.</div>';
+      return;
+    }
+    el.innerHTML = shortcuts.map(s => `
+      <div class="saved-card">
+        <div class="saved-card-body">
+          <div class="saved-name">${s.name}</div>
+          <div class="saved-trigger">${s.trigger}</div>
+          <div class="saved-actions-list">
+            ${s.actions.map(a => `<span class="saved-action-tag">${actionLabel(a)}</span>`).join('')}
+          </div>
+        </div>
+        <button class="saved-delete" onclick="deleteShortcut(${s.id})" title="Delete">×</button>
+      </div>
+    `).join('');
+  }
+
+  // ── Toast ──────────────────────────────────────────────
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  // ── Init ───────────────────────────────────────────────
+  renderSaved();
+</script>
+</body>
+</html>v
